@@ -1,167 +1,416 @@
-<!-- ПАНЕЛЬ КЕРУВАННЯ -->
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Система моніторингу живлення ПК</title>
+
+<style>
+
+body{
+margin:0;
+background:#0b1020;
+color:white;
+font-family:Arial;
+}
+
+header{
+padding:60px;
+text-align:center;
+background:
+linear-gradient(
+135deg,
+#0f172a,
+#134e4a
+);
+}
+
+.cards{
+
+display:grid;
+
+grid-template-columns:
+repeat(
+auto-fit,
+minmax(
+280px,
+1fr
+)
+);
+
+gap:20px;
+
+padding:40px;
+
+}
+
+.card{
+
+background:#111827;
+
+padding:25px;
+
+border-radius:20px;
+
+}
+
+.value{
+
+font-size:40px;
+
+color:#22c55e;
+
+}
+
+input{
+
+width:100%;
+
+padding:10px;
+
+margin-top:10px;
+
+}
+
+#logs{
+
+height:250px;
+
+overflow:auto;
+
+}
+
+footer{
+
+padding:30px;
+
+text-align:center;
+
+color:#999;
+
+}
+
+.alarm{
+
+background:#ef4444;
+
+padding:20px;
+
+margin:20px;
+
+border-radius:20px;
+
+font-size:24px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>
+Система моніторингу живлення ПК
+</h1>
+
+<p>
+Контроль напруги та температури
+</p>
+
+</header>
+
+<div id="alarm"></div>
+
 <div class="cards">
 
 <div class="card">
-<h2>CPU</h2>
-<div class="value" id="cpu">48°C</div>
-</div>
 
-<div class="card">
-<h2>GPU</h2>
-<div class="value" id="gpu">52°C</div>
-</div>
-
-<div class="card">
-<h2>Блок живлення</h2>
-<div class="value" id="psu">40°C</div>
-</div>
-
-<div class="card">
-<h2>Час роботи</h2>
-<div class="value" id="uptime">0 c</div>
-</div>
-
-<div class="card">
-<h2>Аварії</h2>
-<div class="value" id="errors">0</div>
-</div>
-
-<div class="card">
-<h2>Якість мережі</h2>
-<div class="value" id="quality">98%</div>
-</div>
-
-</div>
-
-<div class="card">
-
-<h2>Налаштування порогів</h2>
-
-Мін. напруга
-<input id="minV" value="220">
-
-<br><br>
-
-Макс. напруга
-<input id="maxV" value="240">
-
-<br><br>
-
-Макс. температура
-<input id="maxT" value="60">
-
-</div>
-
-<div class="card">
-
-<h2>Журнал подій</h2>
+<h2>Напруга</h2>
 
 <div
-id="logs"
-style="
-height:220px;
-overflow:auto;
-text-align:left;
-padding:10px;">
+class="value"
+id="v">
+
+230 В
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Потужність</h2>
+
+<div
+class="value"
+id="p">
+
+420 Вт
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Температура</h2>
+
+<div
+class="value"
+id="t">
+
+38°C
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>CPU</h2>
+
+<div
+class="value"
+id="cpu">
+
+45°C
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>GPU</h2>
+
+<div
+class="value"
+id="gpu">
+
+50°C
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Час роботи</h2>
+
+<div
+class="value"
+id="uptime">
+
+0 c
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Кількість аварій</h2>
+
+<div
+class="value"
+id="errors">
+
+0
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Якість мережі</h2>
+
+<div
+class="value"
+id="quality">
+
+99%
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Пороги</h2>
+
+Мін. напруга
+
+<input
+id="minV"
+value="220">
+
+Макс. напруга
+
+<input
+id="maxV"
+value="240">
+
+Макс. температура
+
+<input
+id="maxT"
+value="60">
+
+</div>
+
+<div class="card">
+
+<h2>
+Журнал подій
+</h2>
+
+<div
+id="logs">
+
+</div>
+
 </div>
 
 </div>
 
-<div id="alarm"></div>
+<footer>
+
+Кваліфікаційна робота
+
+</footer>
 
 <script>
 
 let start=
 Date.now();
 
-let alarmCount=0;
+let alarms=
+0;
 
-function log(text){
-
-let d=
-new Date();
+function log(t){
 
 logs.innerHTML=
-`
-<div>
 
-${d.toLocaleTimeString()}
- —
- ${text}
+"<p>"
 
-</div>
-`
 +
+
+new Date()
+.toLocaleTimeString()
+
++
+
+" — "
+
++
+
+t
+
++
+
+"</p>"
+
++
+
 logs.innerHTML;
 
 }
 
-function alertBox(text){
+function alertBox(t){
 
 alarm.innerHTML=
-`
-<div
-style="
-background:#ef4444;
-padding:20px;
-margin:20px;
-font-size:24px;
-border-radius:20px;">
 
-${text}
+"<div class='alarm'>"
 
-</div>
-`;
++
 
-setTimeout(()=>{
+t
+
++
+
+"</div>";
+
+setTimeout(
+
+()=>{
+
 alarm.innerHTML="";
-},3000);
+
+},
+
+2500
+
+);
 
 }
 
-function monitor(){
+function update(){
 
-let v=
+let voltage=
+
 210+
-Math.floor(Math.random()*45);
 
-let t=
+Math.floor(
+
+Math.random()*40
+
+);
+
+let temp=
+
 35+
-Math.floor(Math.random()*40);
 
-let p=
+Math.floor(
+
+Math.random()*35
+
+);
+
+let power=
+
 380+
-Math.floor(Math.random()*120);
 
-let cpuT=
-40+
-Math.floor(Math.random()*35);
+Math.floor(
 
-let gpuT=
-45+
-Math.floor(Math.random()*35);
+Math.random()*120
 
-let psuT=
-35+
-Math.floor(Math.random()*25);
+);
 
-document.getElementById("v").innerHTML=
-v+" В";
+v.innerHTML=
+voltage+" В";
 
-document.getElementById("t").innerHTML=
-t+"°C";
+t.innerHTML=
+temp+"°C";
 
-document.getElementById("p").innerHTML=
-p+" Вт";
+p.innerHTML=
+power+" Вт";
 
 cpu.innerHTML=
-cpuT+"°C";
+(
+40+
+Math.floor(
+Math.random()*20
+)
+)
++
+"°C";
 
 gpu.innerHTML=
-gpuT+"°C";
-
-psu.innerHTML=
-psuT+"°C";
+(
+45+
+Math.floor(
+Math.random()*20
+)
+)
++
+"°C";
 
 quality.innerHTML=
 (
@@ -170,41 +419,53 @@ Math.floor(
 Math.random()*5
 )
 )
-+"%";
-
-let min=
-Number(
-minV.value
-);
-
-let max=
-Number(
-maxV.value
-);
-
-let temp=
-Number(
-maxT.value
-);
++
+"%";
 
 uptime.innerHTML=
+
 Math.floor(
+
 (
 Date.now()
 -
 start
 )
-/1000
+
+/
+1000
+
 )
+
 +
 " c";
 
-if(v<min){
+let min=
 
-alarmCount++;
+Number(
+minV.value
+);
+
+let max=
+
+Number(
+maxV.value
+);
+
+let maxTemp=
+
+Number(
+maxT.value
+);
+
+if(
+voltage<min
+){
+
+alarms++;
 
 errors.innerHTML=
-alarmCount;
+alarms;
 
 alertBox(
 "⚠ Низька напруга"
@@ -216,12 +477,14 @@ log(
 
 }
 
-if(v>max){
+if(
+voltage>max
+){
 
-alarmCount++;
+alarms++;
 
 errors.innerHTML=
-alarmCount;
+alarms;
 
 alertBox(
 "⚠ Висока напруга"
@@ -233,12 +496,14 @@ log(
 
 }
 
-if(t>temp){
+if(
+temp>maxTemp
+){
 
-alarmCount++;
+alarms++;
 
 errors.innerHTML=
-alarmCount;
+alarms;
 
 alertBox(
 "🔥 Перегрів"
@@ -252,13 +517,17 @@ log(
 
 }
 
-setInterval(
-monitor,
-3000
-);
-
 log(
 "Система запущена"
 );
 
+setInterval(
+update,
+3000
+);
+
 </script>
+
+</body>
+
+</html>
